@@ -1,0 +1,23 @@
+name: Windows executable
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build standalone executable
+        shell: cmd
+        run: g++ -std=c++17 -O2 -static -static-libgcc -static-libstdc++ main.cpp -o paddle-rally.exe
+      - name: Test game
+        shell: cmd
+        run: paddle-rally.exe --test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paddle-rally-windows
+          path: paddle-rally.exe
+          if-no-files-found: error
